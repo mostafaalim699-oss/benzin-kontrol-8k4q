@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#8a5a00"><title>كنترول البنزين</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f6f4ef;color:#2b2416;line-height:1.5}
+header{background:#8a5a00;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header svg{width:30px;height:30px}h1{font-size:20px;margin:0}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.carsum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cbox{border-radius:12px;padding:10px;background:#faf3e3;border:2px solid transparent}
+.cbox h3{margin:0 0 6px;font-size:15px}
+.cbox .r{display:flex;justify-content:space-between;font-size:13px;color:#5b4f38}
+.cbox .r b{color:#2b2416}
+label{display:block;font-size:14px;margin:8px 0 3px;color:#41504a}
+input,select{width:100%;font:inherit;padding:10px;border:1px solid #d3c9b5;border-radius:10px;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{border:0;background:#8a5a00;color:#fff;border-radius:10px;padding:11px 14px;font:inherit;cursor:pointer;margin-top:10px}
+.btn.s{background:#eee7d8;color:#2b2416}.btn.d{background:#a3231a}.btn.w{width:100%}
+.item{display:flex;gap:10px;align-items:flex-start;border-right:6px solid #c9b892;padding:8px 0;border-bottom:1px solid #eee7d8}
+.item.flag{border-color:#c93a2e;background:#fdf1f0}
+.item .t{flex:1}.item h3{margin:0;font-size:16px}.item small{color:#6b6250}
+.badge{font-size:12px;background:#eee7d8;border-radius:8px;padding:2px 8px;color:#5b4f38}
+.badge.red{background:#fde4e1;color:#a3231a;font-weight:700}
+.acts{display:flex;flex-direction:column;gap:4px}.acts button{border:0;background:#eee7d8;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.acts .del{background:#a3231a;color:#fff}
+.empty{text-align:center;color:#6b6250;padding:16px}
+#err{color:#a3231a;min-height:20px;font-size:14px}
+.note{font-size:13px;color:#6b6250}
+details summary{cursor:pointer;font-weight:700}
+.pill{display:inline-block;background:#eee7d8;border-radius:10px;padding:2px 10px;font-size:13px;margin:2px}
+.thumb{max-width:70px;border-radius:8px;cursor:pointer}
+#viewer{display:none;position:fixed;inset:0;background:#000c;z-index:9;text-align:center;padding:20px}
+#viewer img{max-width:100%;max-height:85vh;border-radius:10px}
+#viewer button{margin-top:10px}
+.warnbox{background:#fde4e1;border-radius:12px;padding:10px;font-size:14px;color:#a3231a;margin-top:8px}
+.okbox{background:#e8f0e4;border-radius:12px;padding:10px;font-size:14px;color:#2f5d2a;margin-top:8px}
+@media print{
+ body{background:#fff}header,.no-print{display:none!important}main{max-width:100%;padding:0}.card{box-shadow:none;border:0;padding:0}
+ #report{display:block!important}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #999;padding:5px;text-align:center}
+}
+#report{display:none}
+#report h2{font-size:18px;margin:10px 0}#report h3{font-size:15px;margin:14px 0 4px}
+#report table{width:100%;border-collapse:collapse;font-size:13px}
+#report th,#report td{border:1px solid #999;padding:5px;text-align:center}
+</style></head><body>
+<header><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="6" width="14" height="21" rx="2"/><path d="M9 11h6M19 12l5 3v9a2 2 0 0 1-4 0v-5h-1"/><path d="M24 19v4"/></svg><h1>كنترول البنزين</h1></header>
+<main>
+<div class="card no-print">
+<div class="row"><div><label>الشهر</label><input id="month" type="month"></div></div>
+<div class="row" style="margin-top:8px">
+<button class="btn s" id="vcar" style="margin-top:0">بالعربية</button>
+<button class="btn s" id="vdel" style="margin-top:0">بالمندوب</button>
+</div>
+<div class="carsum" id="carsum" style="margin-top:8px"></div>
+<div id="bars" style="margin-top:10px"></div>
+<div class="note" id="totsum" style="margin-top:8px"></div>
+</div>
+
+<div class="card no-print"><b id="ft">تسجيل تعبئة</b>
+<div class="row"><div><label>التاريخ</label><input id="date" type="date"></div><div><label>الوقت</label><input id="time" type="time"></div></div>
+<div class="row"><div><label>العربية</label><select id="car"></select></div><div><label>المندوب / السائق</label><input id="del" list="dels" maxlength="40" placeholder="اسم المندوب"><datalist id="dels"></datalist></div></div>
+<div class="row"><div><label>نوع الوقود</label><select id="fuel"><option>بنزين ٩١</option><option>بنزين ٩٥</option><option>ديزل</option></select></div><div><label>عدد اللترات</label><input id="lit" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div></div>
+<div class="row"><div><label>المبلغ (ريال)</label><input id="amt" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div><div><label>العداد (كم)</label><input id="odo" type="number" min="0" step="any" inputmode="decimal" placeholder="كم مشيت العربية"></div></div>
+<label>صورة الفاتورة (اختياري)</label><input id="photo" type="file" accept="image/*">
+<div id="err"></div>
+<button class="btn w" id="save">حفظ التعبئة</button>
+<button class="btn s w" id="cancel" style="display:none">إلغاء التعديل</button>
+</div>
+
+<div class="card no-print"><b>كنترول السحب</b>
+<div class="note">قارن اللي اتسجل هنا بكشف حساب الدريس الشهري، وراقب أي استهلاك غريب.</div>
+<div class="row"><div><label>لترات كشف الدريس (الشهر)</label><input id="rlit" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label>مبلغ كشف الدريس (ريال)</label><input id="ramt" type="number" min="0" step="any" inputmode="decimal"></div></div>
+<button class="btn s w" id="saverec">حفظ المطابقة</button>
+<div id="recon"></div>
+<div id="flags"></div>
+</div>
+
+<div class="card no-print"><b>السجل</b> <span class="badge" id="cnt"></span>
+<div class="row"><div><label>فلتر بالعربية</label><select id="fcar"><option value="">الكل</option></select></div><div><label>فلتر بالمندوب</label><select id="fdel"><option value="">الكل</option></select></div></div>
+<div id="list"></div>
+</div>
+
+<div class="card no-print"><b>تقرير الشهر</b>
+<div class="note">كشف بكل تعبئات الشهر لكل عربية والإجماليات والملاحظات، جاهز للطباعة أو الحفظ PDF.</div>
+<button class="btn w" id="print">طباعة / حفظ PDF</button>
+</div>
+
+<div class="card no-print"><details><summary>الإعدادات والنسخة الاحتياطية</summary>
+<label>العربيات</label><div id="carlist"></div>
+<div class="row"><div><input id="newcar" maxlength="40" placeholder="اسم عربية جديدة"></div><div style="flex:0"><button class="btn s" id="addcar" style="margin-top:0">إضافة</button></div></div>
+<hr style="border:0;border-top:1px solid #eee7d8;margin:12px 0">
+<button class="btn s" id="export">تصدير نسخة احتياطية</button>
+<button class="btn s" id="importbtn">استرجاع نسخة</button><input id="import" type="file" accept="application/json" style="display:none">
+<div class="note" style="margin-top:8px">البيانات محفوظة على موبايلك بس. صدّر نسخة احتياطية كل فترة.</div>
+</details></div>
+
+<div id="report"></div>
+</main>
+<div id="viewer"><img id="vimg"><br><button class="btn" onclick="viewer.style.display='none'">قفل</button></div>
+<script>
+const LS='benzin_v1';
+let db=load();
+function load(){try{let d=JSON.parse(localStorage.getItem(LS));if(d&&d.cars&&d.logs)return Object.assign({recon:{}},d)}catch(e){}
+ return {cars:['عربية بيت المستلزمات','عربية عبدالمجيد'],logs:[],recon:{}}}
+function save(){localStorage.setItem(LS,JSON.stringify(db))}
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>n==null||isNaN(n)?'—':(+n).toLocaleString('en',{maximumFractionDigits:d});
+const monthOf=d=>d.slice(0,7);
+function now(){let d=new Date(),p=n=>String(n).padStart(2,'0');
+ return[d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),p(d.getHours())+':'+p(d.getMinutes())]}
+let editId=null,photoData=null;
+
+function fillCars(){$('car').innerHTML=db.cars.map(c=>`<option>${esc(c)}</option>`).join('');
+ $('fcar').innerHTML='<option value="">الكل</option>'+db.cars.map(c=>`<option>${esc(c)}</option>`).join('');
+ $('carlist').innerHTML=db.cars.map((c,i)=>`<div class="row" style="margin:4px 0"><div class="pill" style="flex:1">${esc(c)}</div><div style="flex:0"><button class="btn s" style="margin-top:0;padding:4px 10px" onclick="delCar(${i})">حذف</button></div></div>`).join('')}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function delCar(i){if(db.logs.some(l=>l.car===db.cars[i]))return alert('العربية دي ليها تعبئات مسجلة، امسحها الأول');
+ if(!confirm('حذف العربية؟'))return;db.cars.splice(i,1);save();fillCars()}
+$('addcar').onclick=()=>{let v=$('newcar').value.trim();if(!v)return;if(db.cars.includes(v))return alert('موجودة');
+ db.cars.push(v);$('newcar').value='';save();fillCars()};
+
+function fillDels(){let s=[...new Set(db.logs.map(l=>l.del).filter(Boolean))];
+ $('dels').innerHTML=s.map(d=>`<option value="${esc(d)}">`).join('');
+ $('fdel').innerHTML='<option value="">الكل</option>'+s.map(d=>`<option>${esc(d)}</option>`).join('')}
+
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f){photoData=null;return}
+ let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');
+ let m=900,k=Math.min(1,m/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',.7)};img.src=r.result};r.readAsDataURL(f)};
+
+$('save').onclick=()=>{let d=$('date').value,t=$('time').value,car=$('car').value,del=$('del').value.trim(),
+ fuel=$('fuel').value,lit=+$('lit').value,amt=+$('amt').value,odo=+$('odo').value;
+ if(!d)return err('اكتب التاريخ');if(!car)return err('اختار العربية');if(!del)return err('اكتب اسم المندوب');
+ if(!(lit>0))return err('اكتب عدد اللترات');if($('amt').value===''||!(amt>=0))return err('اكتب المبلغ');
+ if(!(odo>0))return err('اكتب قراءة العداد (كم)');err('');
+ let e=editId?db.logs.find(l=>l.id===editId):{id:Date.now()+''+Math.floor(Math.random()*1e4)};
+ Object.assign(e,{date:d,time:t||'00:00',car,del,fuel,lit,amt,odo,photo:photoData||(editId?e.photo:null)});
+ if(!editId)db.logs.push(e);
+ editId=null;photoData=null;$('save').textContent='حفظ التعبئة';$('cancel').style.display='none';$('ft').textContent='تسجيل تعبئة';
+ ['lit','amt','odo','del','photo'].forEach(i=>$(i).value='');
+ save();fillDels();render()};
+function err(m){$('err').textContent=m}
+$('cancel').onclick=()=>{editId=null;photoData=null;$('save').textContent='حفظ التعبئة';$('cancel').style.display='none';
+ $('ft').textContent='تسجيل تعبئة';['lit','amt','odo','del','photo'].forEach(i=>$(i).value='');err('')};
+
+function edit(id){let e=db.logs.find(l=>l.id===id);if(!e)return;editId=id;
+ $('date').value=e.date;$('time').value=e.time;$('car').value=e.car;$('del').value=e.del;$('fuel').value=e.fuel;
+ $('lit').value=e.lit;$('amt').value=e.amt;$('odo').value=e.odo;
+ $('save').textContent='حفظ التعديل';$('cancel').style.display='block';$('ft').textContent='تعديل تعبئة';scrollTo(0,0)}
+function del(id){if(!confirm('حذف التعبئة دي؟'))return;db.logs=db.logs.filter(l=>l.id!==id);save();fillDels();render()}
+function showPhoto(src){$('vimg').src=src;$('viewer').style.display='block'}
+
+function calc(){let by={};db.logs.slice().sort((a,b)=>(a.car+a.odo+a.date+a.time).localeCompare(b.car+b.odo+b.date+b.time)).forEach(e=>{
+ let prev=by[e.car];e.km=prev&&e.odo>prev.odo?e.odo-prev.odo:null;e.cons=e.km?e.lit/e.km*100:null;e.prev=prev||null;by[e.car]=e});
+ let avg={};db.cars.forEach(c=>{let es=db.logs.filter(l=>l.car===c&&l.cons);avg[c]=es.length?es.reduce((a,e)=>a+e.cons,0)/es.length:null});
+ db.logs.forEach(e=>{e.flags=[];
+  if(e.prev&&e.odo<=e.prev.odo)e.flags.push('العداد أقل من التعبئة اللي قبلها');
+  if(e.km!=null&&e.prev){let h=(new Date(e.date+'T'+e.time)-new Date(e.prev.date+'T'+e.prev.time))/36e5;
+   if(h<12&&e.km<30)e.flags.push('تعبئة تانية بسرعة ومشيتش كتير')}
+  if(e.cons&&avg[e.car]&&avg[e.car]>0&&e.cons>avg[e.car]*1.3)e.flags.push('استهلاك أعلى من المعتاد ('+fmt(e.cons,1)+' بدل '+fmt(avg[e.car],1)+' ل/١٠٠كم)')});
+ return avg}
+
+function render(){let avg=calc();let m=$('month').value,fc=$('fcar').value,fd=$('fdel').value;
+ let logs=db.logs.filter(l=>monthOf(l.date)===m).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ let sums={};logs.forEach(e=>{let s=sums[e.car]=sums[e.car]||{lit:0,amt:0,km:0,litc:0};
+  s.lit+=e.lit;s.amt+=e.amt;if(e.km){s.km+=e.km;s.litc+=e.lit}});
+ let view=$('vcar').dataset.on!=='0'?'car':'del';
+ if(view==='car'){$('carsum').innerHTML=db.cars.map(c=>{let s=sums[c];return `<div class="cbox"><h3>${esc(c)}</h3>
+  ${s?`<div class="r"><span>لترات</span><b>${fmt(s.lit,1)}</b></div>
+  <div class="r"><span>ريال</span><b>${fmt(s.amt)}</b></div>
+  <div class="r"><span>كم مشيت</span><b>${s.km?fmt(s.km,0):'—'}</b></div>
+  <div class="r"><span>استهلاك ل/١٠٠كم</span><b>${s.km?fmt(s.litc/s.km*100,1):'—'}</b></div>`
+  :'<div class="note">مفيش تعبئات الشهر ده</div>'}</div>`}).join('');
+ let mx=Math.max(...db.cars.map(c=>(sums[c]||{lit:0}).lit),1);
+ $('bars').innerHTML=db.cars.filter(c=>sums[c]).map(c=>{let s=sums[c];
+  return `<div style="margin:5px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(c)}</span><b>${fmt(s.lit,1)} لتر</b></div>
+  <div style="background:#eee7d8;border-radius:6px;height:10px"><div style="background:#8a5a00;height:10px;border-radius:6px;width:${Math.round(s.lit/mx*100)}%"></div></div></div>`}).join('')}
+ else{let ds={};logs.forEach(e=>{let s=ds[e.del]=ds[e.del]||{n:0,lit:0,amt:0,km:0,litc:0};
+  s.n++;s.lit+=e.lit;s.amt+=e.amt;if(e.km){s.km+=e.km;s.litc+=e.lit}});
+ $('carsum').innerHTML=Object.keys(ds).map(d=>{let s=ds[d];return `<div class="cbox"><h3>${esc(d)}</h3>
+  <div class="r"><span>تعبئات</span><b>${s.n}</b></div>
+  <div class="r"><span>لترات</span><b>${fmt(s.lit,1)}</b></div>
+  <div class="r"><span>ريال</span><b>${fmt(s.amt)}</b></div>
+  <div class="r"><span>كم مشي</span><b>${s.km?fmt(s.km,0):'—'}</b></div>
+  <div class="r"><span>استهلاك ل/١٠٠كم</span><b>${s.km?fmt(s.litc/s.km*100,1):'—'}</b></div></div>`}).join('')||'<div class="note">مفيش تعبئات الشهر ده</div>';
+ let mx2=Math.max(...Object.values(ds).map(s=>s.lit),1);
+ $('bars').innerHTML=Object.keys(ds).map(d=>{let s=ds[d];
+  return `<div style="margin:5px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(d)}</span><b>${fmt(s.lit,1)} لتر</b></div>
+  <div style="background:#eee7d8;border-radius:6px;height:10px"><div style="background:#5b4f38;height:10px;border-radius:6px;width:${Math.round(s.lit/mx2*100)}%"></div></div></div>`}).join('')}
+ let tl=logs.reduce((a,e)=>a+e.lit,0),ta=logs.reduce((a,e)=>a+e.amt,0);
+ $('totsum').innerHTML=logs.length?`إجمالي الشهر: <b>${fmt(tl,1)}</b> لتر — <b>${fmt(ta)}</b> ريال (${logs.length} تعبئة)`:'مفيش تعبئات مسجلة في الشهر ده';
+ let rec=db.recon[m],rh='';
+ if(rec&&(rec.lit||rec.amt)){let dl=rec.lit?tl-rec.lit:null,da=rec.amt?ta-rec.amt:null;
+  let okL=dl==null||Math.abs(dl)<1,okA=da==null||Math.abs(da)<1;
+  rh=(okL&&okA)?`<div class="okbox">✓ المطابقة سليمة: المسجل ${fmt(tl,1)} لتر / ${fmt(ta)} ريال زي كشف الدريس</div>`
+  :`<div class="warnbox">⚠ فرق عن كشف الدريس:${dl!=null?` <b>${fmt(dl,1)}</b> لتر`:''}${da!=null?` — <b>${fmt(da)}</b> ريال`:''} (المسجل ${fmt(tl,1)} لتر / ${fmt(ta)} ريال، الكشف ${fmt(rec.lit,1)} لتر / ${fmt(rec.amt)} ريال). الفرق ده بنزين اتسحب وماتسجلش هنا.</div>`}
+ else if(logs.length)rh='<div class="note" style="margin-top:8px">دخّل أرقام كشف الدريس فوق علشان تعمل مطابقة الشهر.</div>';
+ $('recon').innerHTML=rh;
+ let fl2=logs.filter(l=>l.flags.length);
+ $('flags').innerHTML=fl2.length?fl2.map(e=>`<div class="warnbox">⚠ <b>${esc(e.car)}</b> — ${esc(e.del)} — ${e.date}: ${e.flags.map(esc).join('، ')}</div>`).join(''):'';
+ let fl=logs.filter(l=>(!fc||l.car===fc)&&(!fd||l.del===fd));
+ $('cnt').textContent=fl.length+' تعبئة';
+ $('list').innerHTML=fl.length?fl.map(e=>`<div class="item${e.flags.length?' flag':''}">
+  ${e.photo?`<img class="thumb" src="${e.photo}" onclick="showPhoto(this.src)">`:''}
+  <div class="t"><h3>${esc(e.car)} <span class="badge">${esc(e.del)}</span>${e.flags.length?' <span class="badge red">ملاحظة</span>':''}</h3>
+  <small>${e.date} ${e.time!=='00:00'?e.time:''} — ${esc(e.fuel)} — ${fmt(e.lit,1)} لتر — ${fmt(e.amt)} ريال — عداد ${fmt(e.odo,0)} كم</small><br>
+  <small>${e.km?`مشيت ${fmt(e.km,0)} كم من آخر تعبئة — استهلاك ${fmt(e.cons,1)} ل/١٠٠كم`:'أول تعبئة مسجلة للعربية دي'}</small>
+  ${e.flags.length?`<br><small style="color:#a3231a">⚠ ${e.flags.map(esc).join('، ')}</small>`:''}</div>
+  <div class="acts"><button onclick="edit('${e.id}')">تعديل</button><button class="del" onclick="del('${e.id}')">حذف</button></div></div>`).join('')
+ :'<div class="empty">لا تعبئات</div>'}
+
+$('saverec').onclick=()=>{let m=$('month').value;
+ let lit=$('rlit').value===''?null:+$('rlit').value,amt=$('ramt').value===''?null:+$('ramt').value;
+ db.recon[m]={lit,amt};save();render()};
+
+$('print').onclick=()=>{calc();let m=$('month').value;
+ let logs=db.logs.filter(l=>monthOf(l.date)===m).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ let h=`<h2>بيت المستلزمات الطبية</h2><h3>كشف تعبئة كارت الدريس — شهر ${m}</h3>`;
+ let tl=0,ta=0;
+ db.cars.forEach(c=>{let cl=logs.filter(l=>l.car===c);if(!cl.length)return;
+  h+=`<h3>${esc(c)}</h3><table><tr><th>التاريخ</th><th>المندوب</th><th>الوقود</th><th>لترات</th><th>المبلغ</th><th>العداد (كم)</th><th>مشيت (كم)</th><th>ل/١٠٠كم</th><th>ملاحظات</th></tr>`;
+  let sl=0,sa=0,sk=0,slc=0;
+  cl.forEach(e=>{sl+=e.lit;sa+=e.amt;if(e.km){sk+=e.km;slc+=e.lit}
+   h+=`<tr><td>${e.date}</td><td>${esc(e.del)}</td><td>${esc(e.fuel)}</td><td>${fmt(e.lit,1)}</td><td>${fmt(e.amt)}</td><td>${fmt(e.odo,0)}</td><td>${e.km?fmt(e.km,0):'—'}</td><td>${e.km?fmt(e.cons,1):'—'}</td><td>${e.flags.map(esc).join('، ')}</td></tr>`});
+  h+=`<tr><th colspan="3">الإجمالي</th><th>${fmt(sl,1)}</th><th>${fmt(sa)}</th><th>—</th><th>${sk?fmt(sk,0):'—'}</th><th>${sk?fmt(slc/sk*100,1):'—'}</th><th></th></tr></table>`;
+  tl+=sl;ta+=sa});
+ h+=`<h3>إجمالي كل العربيات: ${fmt(tl,1)} لتر — ${fmt(ta)} ريال</h3>`;
+ let rec=db.recon[m];
+ if(rec&&(rec.lit||rec.amt))h+=`<h3>مطابقة كشف الدريس: الكشف ${fmt(rec.lit,1)} لتر / ${fmt(rec.amt)} ريال — المسجل ${fmt(tl,1)} لتر / ${fmt(ta)} ريال — الفرق ${rec.lit?fmt(tl-rec.lit,1):'—'} لتر / ${rec.amt?fmt(ta-rec.amt):'—'} ريال</h3>`;
+ $('report').innerHTML=h;print()};
+
+$('export').onclick=()=>{let a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+ a.download='benzin-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+$('importbtn').onclick=()=>$('import').click();
+$('import').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();
+ r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.cars||!d.logs)throw 0;db=Object.assign({recon:{}},d);save();fillCars();fillDels();render();alert('اترجعت النسخة')}catch(x){alert('ملف مش صحيح')}};r.readAsText(f)};
+
+(function init(){let[d,t]=now();$('date').value=d;$('time').value=t;$('month').value=d.slice(0,7);
+ $('vcar').onclick=()=>{$('vcar').dataset.on='1';$('vdel').dataset.on='0';$('vcar').className='btn';$('vdel').className='btn s';render()};
+ $('vdel').onclick=()=>{$('vcar').dataset.on='0';$('vdel').dataset.on='1';$('vdel').className='btn';$('vcar').className='btn s';render()};
+ $('vcar').className='btn';$('vcar').dataset.on='1';$('vdel').dataset.on='0';
+ $('month').onchange=()=>{let m=$('month').value,rec=db.recon[m]||{};
+  $('rlit').value=rec.lit??'';$('ramt').value=rec.amt??'';render()};
+ $('fcar').onchange=render;$('fdel').onchange=render;
+ let rec=db.recon[$('month').value]||{};$('rlit').value=rec.lit??'';$('ramt').value=rec.amt??'';
+ fillCars();fillDels();render()})();
+</script></body></html>
